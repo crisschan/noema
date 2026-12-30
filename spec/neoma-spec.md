@@ -36,7 +36,7 @@
 1. 本文 1.1.0 中明确的 MUST 约束及明确记录的已确认决策；
 2. 当前 Noema V1 架构讨论中已确认的决策；
 3. 旧版《Noema_V1_架构决策与设计基线》，仅作为背景参考；
-4. 上游《Noema的需求》（V2.4.x，文件 `Noema的需求.md`，即原 `noema-spec-v2.4.0.md`）仅作为上游资产和历史设计参考；
+4. 上游《Noema的需求》（`Noema的需求.md`）仅作为上游资产和历史设计参考；
 5. 实施模型、Host 产品默认行为或实现者推断。
 
 旧规格中的独立 Runtime API 层、SQLite/FTS5、向量检索、Embedding、Reranker、复杂 Workflow Engine、独立 Commit Worker、模型 Provider/Orchestrator 等，不属于当前 V1 架构，除非本文明确重新纳入。
