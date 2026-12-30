@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:dependency",
+  "title": "dependency",
+  "type": "object",
+  "properties": {
+    "object_type": {
+      "type": "string",
+      "enum": [
+        "SOURCE",
+        "EVIDENCE",
+        "KNOWLEDGE"
+      ]
+    },
+    "object_id": {
+      "type": "string",
+      "pattern": "^[SEKCW]-[0-9]{6,}$"
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "object_id",
+    "object_type",
+    "status"
+  ],
+  "additionalProperties": false
+}

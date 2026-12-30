@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:get_knowledge_diagnostics input",
+  "title": "get_knowledge_diagnostics input",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^K-[0-9]{6,}$"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false
+}

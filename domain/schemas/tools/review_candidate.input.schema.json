@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:review_candidate input",
+  "title": "review_candidate input",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^C-[0-9]{6,}$"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "APPROVE",
+        "REJECT"
+      ]
+    },
+    "comment": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "comment",
+    "decision",
+    "id"
+  ],
+  "additionalProperties": false
+}

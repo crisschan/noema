@@ -1,0 +1,18 @@
+id: "S-000001"
+title: "Atomic file replacement (sample)"
+source_type: "file"
+original_filename: "atomic-replacement.md"
+media_type: "text/markdown"
+source_uri: null
+content_hash: "sha256:025b51ac646f181af45f1606cac2d18aee8feea1a4e44ece1476e088ccb1b815"
+created_at: "2026-12-30T14:29:54.866144+08:00"
+status: "ACTIVE"
+author: null
+published_at: null
+description: null
+deletion_check: null
+extraction:
+  status: "SUCCEEDED"
+  extracted_at: "2026-12-30T14:29:54.866144+08:00"
+  derived_file: "extracted.md"
+  failure_code: null

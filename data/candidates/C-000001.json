@@ -1,0 +1,49 @@
+{
+  "id": "C-000001",
+  "operation": "CREATE",
+  "target_knowledge_id": null,
+  "status": "COMMITTED",
+  "workflow_id": null,
+  "created_at": "2026-12-30T14:29:54.998356+08:00",
+  "updated_at": "2026-12-30T14:29:55.352983+08:00",
+  "proposed_knowledge": {
+    "type": "FACT",
+    "title": "Writers replace files atomically",
+    "tags": [
+      "repository",
+      "storage"
+    ],
+    "evidence_refs": [
+      "E-000001"
+    ],
+    "content": "Repository writers use a temporary file, verify it, then atomically rename it over the target."
+  },
+  "result": {
+    "operation": "CREATE",
+    "knowledge_id": "K-000001",
+    "committed_at": "2026-12-30T14:29:55.352983+08:00",
+    "content_hash": "sha256:6c371d2e2b3d3f5b2c95aabc0dc7a88d98f5285aefce6266b52eba7ed389ad80"
+  },
+  "commit": {
+    "attempt": 1,
+    "started_at": "2026-12-30T14:29:55.102036+08:00",
+    "completed_at": "2026-12-30T14:29:55.352983+08:00",
+    "phase": "SUCCEEDED",
+    "target_knowledge_id": "K-000001",
+    "expected_target_hash": null,
+    "result": {
+      "operation": "CREATE",
+      "knowledge_id": "K-000001",
+      "committed_at": "2026-12-30T14:29:55.352983+08:00",
+      "content_hash": "sha256:6c371d2e2b3d3f5b2c95aabc0dc7a88d98f5285aefce6266b52eba7ed389ad80"
+    },
+    "failure": null,
+    "original_created_at": null
+  },
+  "review": {
+    "decision": "APPROVE",
+    "comment": "sample approval",
+    "reviewed_at": "2026-12-30T14:29:55.086300+08:00"
+  },
+  "target_version_hash": null
+}

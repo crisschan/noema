@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:create_evidence input",
+  "title": "create_evidence input",
+  "type": "object",
+  "properties": {
+    "source_ref": {
+      "type": "string",
+      "pattern": "^S-[0-9]{6,}$"
+    },
+    "evidence_type": {
+      "type": "string",
+      "enum": [
+        "TEXT",
+        "TABLE",
+        "FIGURE",
+        "MIXED"
+      ]
+    },
+    "extraction_method": {
+      "type": "string",
+      "enum": [
+        "EXTRACTED",
+        "SYNTHESIZED"
+      ]
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "TABLE",
+              "FIGURE"
+            ]
+          },
+          "locator": {
+            "type": "object",
+            "properties": {
+              "scheme": {
+                "type": "string",
+                "enum": [
+                  "PDF_PAGE",
+                  "DOCX_SECTION",
+                  "PPTX_SLIDE",
+                  "XLSX_RANGE",
+                  "HTML_ELEMENT",
+                  "MD_SECTION",
+                  "TEXT_RANGE"
+                ]
+              },
+              "value": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "scheme",
+              "value"
+            ],
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "properties": {
+                  "scheme": {
+                    "const": "PDF_PAGE"
+                  },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "page": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "page"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "scheme": {
+                    "const": "DOCX_SECTION"
+                  },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "heading_path": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "heading_path"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "scheme": {
+                    "const": "PPTX_SLIDE"
+                  },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "slide": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "slide"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "scheme": {
+                    "const": "XLSX_RANGE"
+                  },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "sheet": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "range": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{1,3}[1-9][0-9]*(:[A-Z]{1,3}[1-9][0-9]*)?$"
+                      }
+                    },
+                    "required": [
+                      "range",
+                      "sheet"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "scheme": {
+                    "const": "HTML_ELEMENT"
+                  },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "selector": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "selector"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "scheme": {
+                    "const": "MD_SECTION"
+                  },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "heading_path": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "heading_path"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "scheme": {
+                    "const": "TEXT_RANGE"
+                  },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "end",
+                      "start"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ]
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "content",
+          "content_type",
+          "locator"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "content",
+    "evidence_type",
+    "extraction_method",
+    "provenance",
+    "source_ref"
+  ],
+  "additionalProperties": false
+}

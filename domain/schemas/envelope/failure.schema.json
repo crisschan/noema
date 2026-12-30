@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:envelope: failure",
+  "title": "envelope: failure",
+  "type": "object",
+  "properties": {
+    "success": {
+      "const": false
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "details": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "code",
+        "details",
+        "message"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "error",
+    "success"
+  ],
+  "additionalProperties": false
+}

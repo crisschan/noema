@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:get_source input",
+  "title": "get_source input",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^S-[0-9]{6,}$"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false
+}

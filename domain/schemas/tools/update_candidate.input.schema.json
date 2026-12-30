@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:update_candidate input",
+  "title": "update_candidate input",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^C-[0-9]{6,}$"
+    },
+    "proposed_knowledge": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "FACT",
+            "SYNTHESIS",
+            "METHOD",
+            "RULE"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^E-[0-9]{6,}$"
+          }
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "content",
+        "evidence_refs",
+        "tags",
+        "title",
+        "type"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "proposed_knowledge"
+  ],
+  "additionalProperties": false
+}

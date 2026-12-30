@@ -1,0 +1,26 @@
+[project]
+name = "noema"
+version = "1.0.0"
+description = "Noema V1 Knowledge Engineering Domain Agent (host-independent tools + domain harness)"
+requires-python = ">=3.12"
+dependencies = [
+    "pyyaml>=6.0,<7",
+    "jsonschema>=4.23,<5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0,<10",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["runtime", "tools", "adapters"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider --basetemp=.pytest_tmp"

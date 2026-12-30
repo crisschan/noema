@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.pytest_tmp/
+.DS_Store
+data/system/index/
+data/**/*.tmp-*
+dist/
+.ruff_cache/
+.workbuddy/

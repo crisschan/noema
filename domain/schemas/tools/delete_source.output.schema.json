@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:delete_source success output",
+  "title": "delete_source success output",
+  "type": "object",
+  "properties": {
+    "success": {
+      "const": true
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[SEKCW]-[0-9]{6,}$"
+        },
+        "status": {
+          "const": "DELETED"
+        },
+        "deleted_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "deletion_record_id": {
+          "type": "string",
+          "pattern": "^DR-[SEK]-[0-9]{6,}$"
+        }
+      },
+      "required": [
+        "deleted_at",
+        "deletion_record_id",
+        "id",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "details": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "data",
+    "success",
+    "warnings"
+  ],
+  "additionalProperties": false
+}

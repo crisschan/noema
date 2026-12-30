@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:objects: deletion_record",
+  "title": "objects: deletion_record",
+  "type": "object",
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "pattern": "^DR-[SEK]-[0-9]{6,}$"
+    },
+    "object_type": {
+      "type": "string",
+      "enum": [
+        "SOURCE",
+        "EVIDENCE",
+        "KNOWLEDGE"
+      ]
+    },
+    "object_id": {
+      "type": "string",
+      "pattern": "^[SEKCW]-[0-9]{6,}$"
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deletion_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "candidate_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^C-[0-9]{6,}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "metadata_snapshot": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "candidate_id",
+    "content_hash",
+    "deleted_at",
+    "deletion_reason",
+    "metadata_snapshot",
+    "object_id",
+    "object_type",
+    "record_id"
+  ],
+  "additionalProperties": false
+}

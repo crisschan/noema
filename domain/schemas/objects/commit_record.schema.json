@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:objects: commit_record",
+  "title": "objects: commit_record",
+  "type": "object",
+  "properties": {
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "PREPARING",
+        "WRITING",
+        "VERIFYING",
+        "SUCCEEDED",
+        "FAILED"
+      ]
+    },
+    "target_knowledge_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^K-[0-9]{6,}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expected_target_hash": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "type": "string",
+              "enum": [
+                "CREATE",
+                "UPDATE",
+                "DELETE"
+              ]
+            },
+            "knowledge_id": {
+              "type": "string",
+              "pattern": "^K-[0-9]{6,}$"
+            },
+            "committed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "content_hash": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "committed_at",
+            "content_hash",
+            "knowledge_id",
+            "operation"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "failure": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "details": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "code",
+            "details",
+            "message"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "original_created_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "attempt",
+    "completed_at",
+    "expected_target_hash",
+    "failure",
+    "original_created_at",
+    "phase",
+    "result",
+    "started_at",
+    "target_knowledge_id"
+  ],
+  "additionalProperties": false
+}

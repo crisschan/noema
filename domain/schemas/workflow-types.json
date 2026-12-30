@@ -1,0 +1,5 @@
+{
+  "description": "Closed enumeration of Workflow types actually supported by Noema V1 (neoma-spec 1.1.0 §21.1).",
+  "version": 1,
+  "types": ["KNOWLEDGE_RETRIEVAL"]
+}

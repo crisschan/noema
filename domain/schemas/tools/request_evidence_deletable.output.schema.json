@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:request_evidence_deletable success output",
+  "title": "request_evidence_deletable success output",
+  "type": "object",
+  "properties": {
+    "success": {
+      "const": true
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^E-[0-9]{6,}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "DELETABLE",
+            "DELETED"
+          ]
+        },
+        "deletion_check": {
+          "type": "object",
+          "properties": {
+            "checked_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "eligible": {
+              "type": "boolean"
+            },
+            "blocking_dependencies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "object_type": {
+                    "type": "string",
+                    "enum": [
+                      "SOURCE",
+                      "EVIDENCE",
+                      "KNOWLEDGE"
+                    ]
+                  },
+                  "object_id": {
+                    "type": "string",
+                    "pattern": "^[SEKCW]-[0-9]{6,}$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "object_id",
+                  "object_type",
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "invalid_dependencies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "object_type": {
+                    "type": "string",
+                    "enum": [
+                      "SOURCE",
+                      "EVIDENCE",
+                      "KNOWLEDGE"
+                    ]
+                  },
+                  "object_id": {
+                    "type": "string",
+                    "pattern": "^[SEKCW]-[0-9]{6,}$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "object_id",
+                  "object_type",
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "blocking_dependencies",
+            "checked_at",
+            "eligible",
+            "invalid_dependencies"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "deletion_check",
+        "id",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "details": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "data",
+    "success",
+    "warnings"
+  ],
+  "additionalProperties": false
+}

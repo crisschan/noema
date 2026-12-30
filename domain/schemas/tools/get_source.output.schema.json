@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:noema:schema:get_source success output",
+  "title": "get_source success output",
+  "type": "object",
+  "properties": {
+    "success": {
+      "const": true
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^S-[0-9]{6,}$"
+            },
+            "title": {
+              "type": "string"
+            },
+            "source_type": {
+              "type": "string",
+              "enum": [
+                "file",
+                "web",
+                "text"
+              ]
+            },
+            "original_filename": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "media_type": {
+              "type": "string"
+            },
+            "source_uri": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "content_hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "DELETABLE",
+                "DELETED"
+              ]
+            },
+            "author": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "published_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "deletion_check": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "checked_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "eligible": {
+                      "type": "boolean"
+                    },
+                    "blocking_dependencies": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "object_type": {
+                            "type": "string",
+                            "enum": [
+                              "SOURCE",
+                              "EVIDENCE",
+                              "KNOWLEDGE"
+                            ]
+                          },
+                          "object_id": {
+                            "type": "string",
+                            "pattern": "^[SEKCW]-[0-9]{6,}$"
+                          },
+                          "status": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "object_id",
+                          "object_type",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "invalid_dependencies": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "object_type": {
+                            "type": "string",
+                            "enum": [
+                              "SOURCE",
+                              "EVIDENCE",
+                              "KNOWLEDGE"
+                            ]
+                          },
+                          "object_id": {
+                            "type": "string",
+                            "pattern": "^[SEKCW]-[0-9]{6,}$"
+                          },
+                          "status": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "object_id",
+                          "object_type",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "blocking_dependencies",
+                    "checked_at",
+                    "eligible",
+                    "invalid_dependencies"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "extraction": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "NOT_STARTED",
+                    "SUCCEEDED",
+                    "FAILED",
+                    "UNSUPPORTED"
+                  ]
+                },
+                "extracted_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "derived_file": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "extracted.md"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "failure_code": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "derived_file",
+                "extracted_at",
+                "failure_code",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "author",
+            "content_hash",
+            "created_at",
+            "deletion_check",
+            "description",
+            "extraction",
+            "id",
+            "media_type",
+            "original_filename",
+            "published_at",
+            "source_type",
+            "source_uri",
+            "status",
+            "title"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "details": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "data",
+    "success",
+    "warnings"
+  ],
+  "additionalProperties": false
+}
