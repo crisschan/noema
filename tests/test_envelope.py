@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
+
+import pytest
 
 
 from runtime import error_codes as ec
@@ -103,6 +106,47 @@ def test_broken_logger_never_blocks_business(tmp_path):
         raise RuntimeError("logger down")
     ctx = Context(Repository(tmp_path / "data"), LogConfig(sink=boom))
     assert invoke("create_source", {"source_type": "text", "title": "t", "text": {"content": "x"}}, ctx)["success"]
+
+
+def _fill(fd):
+    """Write until the pipe is full; return the number of bytes written."""
+    total = 0
+    while True:
+        try:
+            total += os.write(fd, b"x" * 4096)
+        except BlockingIOError:
+            return total
+
+
+def _drain(fd):
+    os.set_blocking(fd, False)
+    out = b""
+    while True:
+        try:
+            out += os.read(fd, 65536)
+        except BlockingIOError:
+            return out
+
+
+def test_non_blocking_stderr_sink_drops_instead_of_stalling_on_full_pipe():
+    from runtime.logging import NonBlockingStderrSink
+    read_end, write_end = os.pipe()
+    try:
+        sink = NonBlockingStderrSink(fd=write_end)
+        if os.get_blocking(write_end):
+            pytest.skip("non-blocking pipes are not available on this platform")
+        filler = _fill(write_end)
+        started = time.monotonic()
+        for i in range(50):
+            sink({"log_type": "AUDIT", "n": i})
+        assert time.monotonic() - started < 1.0
+        _drain(read_end)[filler:]  # at most one partial line may have landed
+        sink({"log_type": "EXECUTION", "tool": "t"})
+        lines = [line for line in _drain(read_end).decode().split("\n") if line.startswith('{"log_type": "EXECUTION"')]
+        assert lines == ['{"log_type": "EXECUTION", "tool": "t"}']  # whole, on its own line
+    finally:
+        os.close(read_end)
+        os.close(write_end)
 
 
 def test_no_llm_or_database_dependencies():

@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from dataclasses import dataclass
 from datetime import datetime
@@ -25,6 +26,36 @@ def stderr_sink(event: dict[str, Any]) -> None:
         sys.stderr.flush()
     except (OSError, ValueError):
         pass
+
+
+class NonBlockingStderrSink:
+    """Sink over a stderr descriptor that can never stall the process.
+
+    `stderr_sink` is a blocking write: when the launcher connects stderr to a pipe and never
+    reads it, the pipe buffer fills and every log event blocks until the launcher's read timeout
+    fires, although the operation itself has already reached disk. This sink marks the
+    descriptor non-blocking, so a full pipe drops the event instead. A dropped line is followed
+    by a newline so that the next event is never merged into a partial one.
+    """
+
+    def __init__(self, fd: int = 2):
+        self._fd = fd
+        self._truncated = False
+        try:
+            os.set_blocking(fd, False)
+        except (OSError, ValueError):
+            pass  # descriptor that cannot be switched keeps blocking semantics
+
+    def __call__(self, event: dict[str, Any]) -> None:
+        line = json.dumps(event, ensure_ascii=False, default=str)
+        data = (f"\n{line}\n" if self._truncated else f"{line}\n").encode()
+        try:
+            while data:
+                data = data[os.write(self._fd, data):]
+        except OSError:
+            self._truncated = bool(data)
+            return
+        self._truncated = False
 
 
 @dataclass

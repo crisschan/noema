@@ -14,6 +14,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m runtime")
     parser.add_argument("command", choices=["rebuild", "remove", "status", "rebuild-id-registry", "diagnose"])
     args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # keep Chinese intact when piped or redirected
     repo = Repository(config.default_data_dir())
     try:
         if args.command == "rebuild-id-registry":

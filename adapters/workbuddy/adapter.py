@@ -135,7 +135,7 @@ def _mcp_roundtrip() -> bool:
     """Start the MCP server as a subprocess and list its tools (real transport probe)."""
     try:
         proc = subprocess.Popen([sys.executable, "-m", "adapters.workbuddy.mcp_server"], cwd=str(ROOT),
-                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
     except OSError:
         return False
     try:
@@ -223,6 +223,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--target", help="install target: the workspace `.codebuddy` directory")
     parser.add_argument("--project-root", help="also write WorkBuddy's project-level .workbuddy/mcp.json for this project root")
     args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # keep Chinese intact when piped or redirected
     if args.command == "manifest":
         print(json.dumps(WorkBuddyAdapter().manifest(), ensure_ascii=False, indent=2))
     elif args.command == "install":

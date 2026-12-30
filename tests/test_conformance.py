@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 
 from adapters import host_contract as hc
@@ -101,6 +104,50 @@ def test_mcp_subprocess_roundtrip(tmp_path, monkeypatch):
     proc = subprocess.run([sys.executable, "-m", "adapters.workbuddy.mcp_server"], cwd=str(ROOT), input=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) + "\n",
                           capture_output=True, text=True, timeout=60)
     assert len(json.loads(proc.stdout)["result"]["tools"]) == 33
+
+
+def test_mcp_server_survives_unread_full_stderr(tmp_path, monkeypatch):
+    """A launcher that pipes stderr but never reads it must not stall the server (regression: 30 s timeouts)."""
+    monkeypatch.setenv("NOEMA_DATA_DIR", str(tmp_path / "data"))
+    read_end, write_end = os.pipe()
+    os.set_blocking(write_end, False)
+    while True:
+        try:
+            os.write(write_end, b"x" * 4096)
+        except BlockingIOError:
+            break
+    os.set_blocking(write_end, True)
+    request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "create_source", "arguments": {
+        "source_type": "text", "title": "t", "text": {"content": "x"}}}}
+    proc = subprocess.Popen([sys.executable, "-m", "adapters.workbuddy.mcp_server"], cwd=str(ROOT),
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=write_end, text=True)
+    os.close(write_end)
+    try:
+        out, _ = proc.communicate(json.dumps(request) + "\n", timeout=30)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        pytest.fail("server stalled on a full stderr pipe")
+    finally:
+        os.close(read_end)
+    result = json.loads(out)["result"]
+    assert result["isError"] is False
+    assert (tmp_path / "data" / "sources" / "S-000001").is_dir()  # the write reached disk
+
+
+def test_mcp_server_is_utf8_even_under_gbk_default_encoding(tmp_path, monkeypatch):
+    """Regression: Chinese text must not be garbled or crash when the platform default is GBK (Windows)."""
+    monkeypatch.setenv("NOEMA_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PYTHONIOENCODING", "gbk")
+    request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "create_source", "arguments": {
+        "source_type": "text", "title": "中文维基", "text": {"content": "知识工程"}}}}
+    proc = subprocess.run([sys.executable, "-m", "adapters.workbuddy.mcp_server"], cwd=str(ROOT),
+                           input=(json.dumps(request, ensure_ascii=False) + "\n").encode("utf-8"), capture_output=True, timeout=60)
+    assert proc.returncode == 0, proc.stderr.decode("utf-8", "replace")[-400:]
+    result = json.loads(proc.stdout.decode("utf-8"))["result"]  # a UTF-8 reader (the Host) gets valid JSON
+    assert json.loads(result["content"][0]["text"])["data"]["source"]["title"] == "中文维基"
+    original = (tmp_path / "data" / "sources" / "S-000001")
+    assert "知识工程" in (original / "original.txt").read_text(encoding="utf-8")
+    assert (original / "extracted.md").read_text(encoding="utf-8").strip() == "知识工程"
 
 
 def test_install_places_byte_identical_skill_and_rules(tmp_path):
