@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
 INCLUDE_DIRS = ["runtime", "tools", "adapters", "domain", ".codebuddy", "data"]
-INCLUDE_FILES = ["pyproject.toml", "uv.lock"]
+INCLUDE_FILES = ["pyproject.toml", "uv.lock", "LICENSE"]
 EXCLUDE_DIR_NAMES = {"__pycache__", ".pytest_cache", "index"}
 EXCLUDE_SUFFIXES = {".pyc", ".tmp"}
 

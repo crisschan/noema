@@ -91,3 +91,7 @@ invoke("search_knowledge", {"keywords": ["repository"]}, ctx)
 ## 输出约定
 
 所有 Tool 返回统一 Envelope：成功 `{"success": true, "data": {...}, "warnings": []}`，失败 `{"success": false, "error": {"code", "message", "details"}}`。错误码见 `runtime/error_codes.py`，每个 Tool 的 Input/Output JSON Schema 见 `domain/schemas/tools/`。
+
+## 许可证
+
+本项目采用 MIT 许可证，见 `LICENSE`。

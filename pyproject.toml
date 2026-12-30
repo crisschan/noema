@@ -2,6 +2,8 @@
 name = "noema"
 version = "1.0.0"
 description = "Noema V1 Knowledge Engineering Domain Agent (host-independent tools + domain harness)"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "pyyaml>=6.0,<7",
