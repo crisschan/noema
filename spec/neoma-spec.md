@@ -35,8 +35,8 @@
 
 1. 本文 1.1.0 中明确的 MUST 约束及明确记录的已确认决策；
 2. 当前 Noema V1 架构讨论中已确认的决策；
-3. 旧版《Noema_V1_架构决策与设计基线》及历史 Knowledge Wiki 决策，仅作为背景参考；
-4. `noema-spec-v2.4.0.md` 仅作为上游资产和历史设计参考；
+3. 旧版《Noema_V1_架构决策与设计基线》，仅作为背景参考；
+4. 上游《Noema的需求》（V2.4.x，文件 `Noema的需求.md`，即原 `noema-spec-v2.4.0.md`）仅作为上游资产和历史设计参考；
 5. 实施模型、Host 产品默认行为或实现者推断。
 
 旧规格中的独立 Runtime API 层、SQLite/FTS5、向量检索、Embedding、Reranker、复杂 Workflow Engine、独立 Commit Worker、模型 Provider/Orchestrator 等，不属于当前 V1 架构，除非本文明确重新纳入。
@@ -1264,18 +1264,19 @@ Repository 级诊断应覆盖 ID Registry、对象文件格式、引用链、Del
 
 ## 25. Phase 0：上游资产盘点（强制门禁）
 
-在任何核心实现开始前，必须完成上游资产盘点。不得直接跳过旧 Knowledge Wiki 仓库的有价值资产，亦不得因为旧架构不适用而整体复制旧系统。
+在任何核心实现开始前，必须完成上游资产盘点。盘点以项目实际可获得的上游资料为限：对可获得资产，不得跳过其中有价值的部分，亦不得因为旧架构不适用而整体复制旧系统；对已确认丢失或未被提供的资产，须在盘点记录中登记为不可得并注明负责人决定，不作为继承来源，也不构成阻塞核心实现的理由。
 
 ### 25.1 盘点范围
 
 至少检查：
 
-- 上游 `noema-spec-v2.4.0.md` 的章节、模块、数据结构和行为契约；
-- Knowledge Wiki Repo 中全部规则、常驻规约、Skills、Prompts、Schemas、Workflow、工具函数、配置和脚本；
-- Notebook/实验文档中的每一个 Cell（逐 Cell 提取，不只看 Notebook 摘要）；
-- Extractor、Resolver、Analyzer、Organizer、Lead、Query 等既有能力/组件；
+- 上游《Noema的需求》（`Noema的需求.md`，V2.4.x，即原 `noema-spec-v2.4.0.md`）的章节、模块、数据结构和行为契约；
+- 旧版《Noema_V1_架构决策与设计基线》及版本历史中保留的历史规格；
+- 旧 Knowledge Wiki Repo 中的规则、Skills、Prompts、Schemas、脚本，Notebook/实验文档，以及 Extractor、Resolver、Analyzer、Organizer、Lead、Query 等既有组件：仅在可获得时纳入盘点，其中 Notebook 须逐 Cell 提取而不只看摘要；不可获得时按本节开头的规定登记；
 - 依赖、许可证、运行环境、外部服务和平台绑定；
-- 可复用测试用例、样例数据、验收标准和失败案例。
+- 可复用测试用例、样例数据、验收标准和失败案例（同样以可获得者为限）。
+
+本项目的盘点结果记录在 `docs/phase0/asset-inventory.md`：Knowledge Wiki Repo、Notebook、既有组件实现、既有测试用例与样例数据均已丢失、未被提供，不纳入继承；可继承的仅是可获得文档中的设计思想与工程决策。
 
 ### 25.2 资产继承分类
 
@@ -1290,24 +1291,24 @@ Repository 级诊断应覆盖 ID Registry、对象文件格式、引用链、Del
 
 ### 25.3 继承映射表
 
-每项资产记录：资产名称、来源路径/Notebook Cell、当前职责、依赖、平台绑定、分类、目标 Domain Harness/Tool/模块、需要修改内容、许可证/合规结论、测试方式、验收标准。
+每项资产记录：资产名称、来源路径或章节（Notebook 资产在其可获得时记录到 Cell）、当前职责、依赖、平台绑定、分类、目标 Domain Harness/Tool/模块、需要修改内容、许可证/合规结论、测试方式、验收标准。
 
-重点映射：
+重点映射（上游需求文档中的这些 Agent 角色没有既有实现可供复用，以下只规定其职责在 V1 中的归属）：
 
-- Extractor → Source 内容提取模块；
-- Resolver → Retrieval 查询解析/策略辅助（若属于语义逻辑则归 Host Domain Skill，而非确定性 Tool）；
+- Extractor → Source 确定性文本提取模块（`runtime/extraction.py`）；语义提取由 Host Agent 完成；
+- Resolver → Host Domain Skill（`knowledge-retrieval`）中的检索策略辅助，不实现为确定性 Tool；
 - Analyzer → Knowledge Analyst 角色/Skill 资产；
 - Organizer → 未来 Knowledge Evolution 能力参考，V1 不因此创建空壳 Skill；
 - Lead → 旧 Agent 编排职责拆分到 Host Agent/Workflow Guidance，不移植为 Runtime Orchestrator；
 - Query → `knowledge-retrieval` Skill 和 `search_knowledge` Tool 的职责映射，确定性检索契约以本文为准。
 
-以上是职责迁移方向，不是对旧组件内部实现质量的预判。必须通过实际资产盘点确定具体文件和代码可复用性。
+以上是职责迁移方向，不是对旧组件内部实现质量的预判。既有组件的实现代码已丢失，V1 不存在代码级的 Direct Reuse 或 Modified Reuse；若日后重新获得任何上游代码资产，仍必须按 25.2 分类并经项目负责人确认后才可纳入。
 
 ### 25.4 Phase 0 退出条件
 
 Phase 0 必须交付：
 
-- 完整资产清单（含逐 Notebook Cell）；
+- 完整资产清单（可获得资产逐项登记；不可获得资产登记为丢失/未提供并注明负责人决定）；
 - 资产分类与继承映射表；
 - 平台绑定与外部依赖清单；
 - 许可证/合规评估；
@@ -1316,7 +1317,7 @@ Phase 0 必须交付：
 - Exclude 清单和理由；
 - 资产继承测试计划。
 
-项目负责人确认 Phase 0 结果后，才允许进入核心实现。未完成盘点不允许以“后续再看”为由跳过。
+项目负责人确认 Phase 0 结果后，才允许进入核心实现。对可获得资产，未完成盘点不允许以“后续再看”为由跳过；资产丢失不适用该条款，但必须有项目负责人确认的记录。
 
 ---
 
@@ -1531,7 +1532,7 @@ GLM MUST NOT：
 19. 单写者、写操作串行化、原子文件替换。
 20. Execution Log 和 Audit Log 默认开启但均可独立关闭，也允许全部关闭；日志管理外置。
 21. WorkBuddy 是 Reference Host，不是 Domain Layer 依赖。
-22. Phase 0 上游资产盘点是核心实现前置门禁。
+22. Phase 0 上游资产盘点是核心实现前置门禁，范围以可获得的上游资产为限。
 
 # 附录 B：实施前必须显式固定的有限参数
 
